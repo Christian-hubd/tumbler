@@ -1,0 +1,13 @@
+{
+  "name": "tumbler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alarm-clock crash game with provably fair rounds (play money)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

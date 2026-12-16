@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tumbler · Verify a round</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--panel:#1c1c21;--field:#111114;--line:#2c2c33;--ink:#ededf2;--mut:#9a9aa8;--act:#8b5cff;--actT:#b39bff;--red:#f43f5e;--grn:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:34px 0 10px}
+p{color:var(--mut);margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px 12px;font:13px ui-monospace,Menlo,monospace}
+input:focus{outline:2px solid var(--act);outline-offset:1px}
+button{margin-top:16px;background:var(--act);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.out{margin-top:18px;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px}
+.out dt{color:var(--mut)}.out dd{margin:0;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.big{font:800 34px Inter,system-ui,sans-serif;font-family:inherit}
+.ok{color:var(--grn)}.bad{color:var(--red)}
+code{font:12.5px ui-monospace,Menlo,monospace;color:var(--actT);overflow-wrap:anywhere}
+ol{color:var(--mut);padding-left:20px}ol li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}td code{font-size:12px}
+a{color:var(--actT)}
+@media (max-width:600px){.hide-s{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Verify a Tumbler round</h1>
+<p>Every alarm point comes from a secret seed. The server publishes the seed's hash before betting opens and reveals the seed after the alarm rings. Paste a revealed seed to check it here; the maths runs in your browser.</p>
+
+<div class="card">
+  <form id="f">
+    <label for="seed">Server seed (revealed after the round)</label>
+    <input id="seed" required pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" placeholder="64 hex characters">
+    <label for="hash">Hash shown before the round (optional)</label>
+    <input id="hash" pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" placeholder="64 hex characters">
+    <label for="salt">Public salt</label>
+    <input id="salt" required spellcheck="false" autocomplete="off">
+    <button>Verify</button>
+  </form>
+  <dl class="out" id="out" hidden></dl>
+</div>
+
+<h2>How the alarm point is calculated</h2>
+<ol>
+  <li>Hash check: <code>SHA-256(seed)</code> must equal the hash published before the round.</li>
+  <li><code>h = HMAC-SHA256(key = seed, message = salt)</code>, written as hex.</li>
+  <li><code>r = first 13 hex digits of h ÷ 2<sup>52</sup></code>, a number from 0 to 1.</li>
+  <li>If <code>r &lt; 0.05</code> the alarm rings at ×1.00; otherwise at <code>floor(0.95 ÷ (1 − r) × 100) ÷ 100</code>. Anything at ×1500 or above ends the round as a jackpot at ×1500.</li>
+</ol>
+<p>The seeds form one hash chain fixed in advance: each round's seed hashes to the previous round's seed, and the very first one hashes to the published terminating hash. So the server could not have swapped in a different seed after seeing the bets.</p>
+
+<section id="live" hidden>
+  <h2>Recent rounds</h2>
+  <p id="meta"></p>
+  <div class="card" style="padding:6px 12px;overflow-x:auto"><table><thead><tr><th>Round</th><th>Alarm</th><th class="hide-s">Seed</th><th>Hash matches</th><th>Chain link</th><th>Alarm matches</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const hexBytes=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha256=async hex=>toHex(await crypto.subtle.digest('SHA-256',hexBytes(hex)));
+async function alarmFor(seed,salt){
+  const k=await crypto.subtle.importKey('raw',hexBytes(seed),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const h=toHex(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(salt)));
+  const r=parseInt(h.slice(0,13),16)/2**52;
+  return {h,r,alarm:r<.05?1:Math.floor(.95/(1-r)*100)/100};
+}
+const fmt=m=>'×'+(m>=1000?Math.round(m).toLocaleString('en-US'):m.toFixed(2));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const seed=$('seed').value.trim().toLowerCase(),hash=$('hash').value.trim().toLowerCase(),salt=$('salt').value.trim();
+  const sh=await sha256(seed),a=await alarmFor(seed,salt),o=$('out');
+  o.hidden=false;
+  o.innerHTML=`<dt>SHA-256(seed)</dt><dd>${sh}${hash?(sh===hash?' <span class="ok">✓ matches the published hash</span>':' <span class="bad">✗ does not match the published hash</span>'):''}</dd>
+    <dt>HMAC-SHA256</dt><dd>${a.h}</dd><dt>r</dt><dd>${a.r}</dd>
+    <dt>Alarm point</dt><dd class="big">${fmt(Math.min(a.alarm,1500))}${a.alarm>=1500?' <small>(jackpot; raw ×'+a.alarm+')</small>':''}</dd>`;
+});
+
+const q=new URLSearchParams(location.search);
+for(const k of ['seed','hash','salt'])if(q.get(k))$(k).value=q.get(k);
+if(q.get('seed')&&q.get('salt'))$('f').requestSubmit();
+
+// When served by the game server, check the latest rounds automatically.
+(async()=>{
+  try{
+    const r=await fetch('api/rounds?limit=50');if(!r.ok)return;
+    const d=await r.json();if(!d.rounds)return;
+    if(!$('salt').value)$('salt').value=d.salt;
+    $('live').hidden=false;
+    $('meta').innerHTML=`Salt <code>${esc(d.salt)}</code> · terminating hash <code>${esc(d.terminal)}</code> · next round #${d.next.id} is locked to <code>${esc(d.next.hash)}</code>`;
+    const rows=[];
+    for(let i=0;i<d.rounds.length;i++){
+      const x=d.rounds[i],older=d.rounds[i+1];
+      const hashOk=await sha256(x.seed)===x.hash;
+      const link=older&&older.id===x.id-1?x.hash===older.seed:x.id===1?x.hash===d.terminal:null;
+      const a=(await alarmFor(x.seed,d.salt)).alarm===x.alarm;
+      const mark=v=>v===null?'<span style="color:var(--mut)">n/a</span>':v?'<span class="ok">✓</span>':'<span class="bad">✗</span>';
+      rows.push(`<tr><td class="n"><a href="?${new URLSearchParams({seed:x.seed,hash:x.hash,salt:d.salt})}">#${x.id}</a></td><td class="n">${fmt(Math.min(x.alarm,1500))}</td><td class="hide-s"><code>${x.seed.slice(0,14)}…</code></td><td>${mark(hashOk)}</td><td>${mark(link)}</td><td>${mark(a)}</td></tr>`);
+    }
+    $('rows').innerHTML=rows.join('');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
