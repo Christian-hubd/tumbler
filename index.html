@@ -10,7 +10,7 @@
 <style>
 /* VOICE: a busy, confident casino room: quick to read, numbers first.
    IDEA: a crash-game lobby: bet slip on the left, the game stage centre, the room's bets underneath.
-   PICTURE: the alarm clock on the stage, hopping and spewing bills, with a multiplier scale beside it.
+   PICTURE: the alarm clock on the stage, hopping and spewing bills, with the live multiplier big on its face.
    COLOUR and TYPE: neutral graphite panels, one electric-violet action colour, red for losses, green for wins, the yellow clock as the hero; Inter for UI, Big Shoulders for numbers.
    LAYOUT: top bar; 280px control column + stage; full-width bets table; on phones the stage comes first. */
 :root{color-scheme:dark;--bg:#0e0e10;--top:#141417;--panel:#1c1c21;--field:#111114;--line:#2c2c33;--ink:#ededf2;--mut:#9a9aa8;--act:#8b5cff;--actT:#b39bff;--red:#f43f5e;--grn:#34d399}
@@ -25,7 +25,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .brand{display:flex;align-items:center;gap:10px;font:900 24px "Big Shoulders Display",sans-serif;letter-spacing:.02em}
 .brand svg{width:30px;height:30px}
 .tb{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--mut)}
-.tb b{font:700 20px "Big Shoulders Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.wal{display:flex;align-items:baseline;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:5px 14px;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.wal b{font:900 26px/1.1 "Big Shoulders Display",sans-serif;letter-spacing:.01em;color:var(--ink);font-variant-numeric:tabular-nums}
 .fx{position:relative}
 .fx summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--ink);font-weight:600;min-height:30px}
 .fx summary::-webkit-details-marker{display:none}
@@ -34,7 +35,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .fxm label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:8px;color:var(--ink);cursor:pointer;white-space:nowrap}
 .fxm label:hover{background:#26262d}
 .fxm input{width:18px;height:18px;accent-color:var(--act)}
-.toast{position:absolute;top:44px;right:90px;min-width:190px;background:linear-gradient(135deg,#2a2342,#1c1c21);border:1px solid #3b3166;border-left:4px solid var(--act);border-radius:12px;padding:10px 16px;box-shadow:0 14px 30px -10px #000,0 0 28px -8px #8b5cffaa;transform:translateX(40px);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.3,1.3),opacity .3s;pointer-events:none;z-index:3}
+.toast{position:absolute;top:64px;right:16px;min-width:190px;background:linear-gradient(135deg,#2a2342,#1c1c21);border:1px solid #3b3166;border-left:4px solid var(--act);border-radius:12px;padding:10px 16px;box-shadow:0 14px 30px -10px #000,0 0 28px -8px #8b5cffaa;transform:translateX(40px);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.3,1.3),opacity .3s;pointer-events:none;z-index:3}
 .toast.on{transform:none;opacity:1}
 .toast span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .toast b{display:block;font:900 28px/1.1 "Big Shoulders Display",sans-serif;color:var(--grn);font-variant-numeric:tabular-nums}
@@ -48,7 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .tabs button{min-height:48px;font-weight:700;color:var(--mut);border-bottom:2px solid transparent}
 .tabs button[aria-selected=true]{color:var(--actT);border-bottom-color:var(--act)}
 .pad{padding:12px;display:flex;flex-direction:column;gap:10px}
-.fld>span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px 2px}
+.fld>span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b4b4c2;margin:0 0 6px 2px}
 .row{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px}
 .row input{flex:1;width:0;background:none;border:0;color:var(--ink);font:600 16px Inter,sans-serif;padding:8px 0;font-variant-numeric:tabular-nums}
 .row input::placeholder{color:#6b6b78}
@@ -65,7 +66,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .hint{font-size:12px;color:var(--mut);margin:6px 2px 0;min-height:1.45em}.hint b{color:var(--grn);font-weight:700}
 .snd{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:99px;color:var(--ink)}
 .snd svg{width:18px;height:18px}.snd[aria-pressed=false]{color:var(--mut)}
-.link{min-height:40px;color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.link{min-height:40px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px;font-weight:700}.link:hover:not(:disabled){border-color:#4a4a55;background:#1f1f25}
 .plh{display:flex;justify-content:space-between;padding:10px 14px;font-size:13px;font-weight:700;color:var(--mut);border-top:1px solid var(--line)}
 .plh b{color:var(--ink);font-variant-numeric:tabular-nums}
 .players{list-style:none;margin:0;padding:0;overflow:auto;max-height:340px;flex:1}
@@ -83,13 +84,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .shake{animation:sh .4s}
 @keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
-.msg{position:absolute;top:12px;left:16px;right:90px;text-shadow:0 1px 3px #000;font-weight:600;font-size:14px;pointer-events:none;text-wrap:balance}
+.msg{flex:none;display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-bottom:1px solid var(--line);background:#16161a;font-weight:600;font-size:14px;line-height:1.35;overflow:hidden}
+.msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--act);box-shadow:0 0 8px var(--act)}
+.msg>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.stage.alarm .msg::before{background:var(--red);box-shadow:0 0 8px var(--red)}
 .msg em{font-style:normal;color:var(--actT)}.msg .r{color:var(--red)}.msg .g{color:var(--grn)}
 .strip{display:flex;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#131316;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .strip .x{flex:none;font:700 17px/1 "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums;color:var(--red);text-decoration:none}
 .strip .x.g{color:var(--grn)}.strip .x.j{color:#ffd34d}
 .strip a.x:hover{text-decoration:underline;text-underline-offset:3px}.strip a.x:focus-visible{outline:2px solid var(--act);outline-offset:3px;border-radius:2px}
-.strip .t{flex:none;font:600 12px Inter,sans-serif;color:var(--mut)}
+.strip .t{flex:none;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.strip .t.e{text-transform:none;letter-spacing:0;font-weight:500;color:#6b6b78}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fair{margin:10px 0 0;font:500 12px/1.6 Inter,sans-serif;color:var(--mut);overflow-wrap:anywhere}.fair b{color:var(--ink);font-weight:600}.fair code{font:12px ui-monospace,Menlo,monospace;color:var(--actT)}.fair a{color:var(--actT)}
 .feed{margin-top:22px}
@@ -105,13 +109,13 @@ tbody tr:nth-child(odd){background:#18181c}
 td.w{color:var(--grn);font-weight:600}td.l{color:var(--mut)}td.you{color:var(--actT);font-weight:700}td.hid{color:var(--mut);font-style:italic}
 .sum{font-size:13px;color:var(--mut);margin:10px 2px 0}
 .note{font-size:13px;color:var(--mut);margin:16px 2px 0;max-width:80ch}
-@media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}#go{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;min-height:60px;font-size:17px;margin:0;box-shadow:0 10px 30px -6px #000,0 0 0 1px #ffffff14}#go:disabled{opacity:1;background:#2a2a31;color:var(--mut)}.main{grid-template-columns:minmax(0,1fr);height:auto}.stage{order:-1}.fig{flex:none;height:min(92vw,440px)}.ctl{border-right:0;border-top:1px solid var(--line)}.players{max-height:260px}}
+@media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}#go{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;min-height:60px;font-size:17px;margin:0;box-shadow:0 10px 30px -6px #000,0 0 0 1px #ffffff14}#go:disabled{opacity:1;background:#2a2a31;color:var(--mut)}.main{grid-template-columns:minmax(0,1fr);height:auto}.stage{order:-1}.fig{flex:none;height:min(100vw,460px)}.msg{height:58px;font-size:13px;padding:0 12px}.msg>span{-webkit-line-clamp:3}.ctl{border-right:0;border-top:1px solid var(--line)}.players{max-height:260px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:10px 8px}.hide-s{display:none}.tb .pill{display:none}}
 </style></head><body>
 <div class="app">
 <header class="top">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="#ffc93c" stroke="#2b1d0e" stroke-width="2.5"/><circle cx="16" cy="18" r="7.5" fill="#1d182b"/><path d="M6 9a5 5 0 0 1 6-4M26 9a5 5 0 0 0-6-4" stroke="#e39b12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 18V13M16 18l3 2" stroke="#efeaff" stroke-width="2" stroke-linecap="round"/></svg>Tumbler</div>
-  <div class="tb"><button class="snd" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6" hidden/></svg></button><details class="fx"><summary>Effects</summary><div class="fxm"><label><input type="checkbox" data-fx="dark"> Dark clock face</label><label><input type="checkbox" data-fx="glow"> Violet glow</label><label><input type="checkbox" data-fx="gold"> Violet + gold jackpot</label><label><input type="checkbox" data-fx="toast"> Win toast</label></div></details><span>Balance <b id="bal">$1,000.00</b></span><span class="pill">Max win ×1500</span></div>
+  <div class="tb"><button class="snd" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6" hidden/></svg></button><details class="fx"><summary>Effects</summary><div class="fxm"><label><input type="checkbox" data-fx="dark"> Dark clock face</label><label><input type="checkbox" data-fx="glow"> Violet glow</label><label><input type="checkbox" data-fx="gold"> Violet + gold jackpot</label><label><input type="checkbox" data-fx="toast"> Win toast</label></div></details><div class="wal">Balance <b id="bal">$1,000.00</b></div><span class="pill">Max win ×1500</span></div>
 </header>
 <section class="main">
   <aside class="ctl">
@@ -119,17 +123,17 @@ td.w{color:var(--grn);font-weight:600}td.l{color:var(--mut)}td.you{color:var(--a
     <div class="pad">
       <div class="fld"><span>Bet amount</span><div class="row"><b class="cur">$</b><input id="amt" type="number" inputmode="decimal" min="0.1" step="0.01" aria-label="Bet amount in dollars"><button class="mini" data-k="half" aria-label="Halve bet">½</button><button class="mini" data-k="dbl" aria-label="Double bet">2×</button><button class="mini" data-k="max">Max</button></div><div class="chips" aria-label="Quick bet amounts"><button class="chip" data-q="1">$1</button><button class="chip" data-q="5">$5</button><button class="chip" data-q="25">$25</button><button class="chip" data-q="100">$100</button></div></div>
       <div class="fld"><span>Auto cashout</span><div class="row"><input id="ac" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="Off (e.g. 2.00)" aria-label="Auto cashout multiplier"><button class="mini" id="acx" aria-label="Clear auto cashout">✕</button></div><div class="chips" aria-label="Auto cashout presets"><button class="chip" data-p="1.5">×1.5</button><button class="chip" data-p="2">×2</button><button class="chip" data-p="5">×5</button><button class="chip" data-p="10">×10</button></div><p class="hint" id="achint"></p></div>
-      <div class="fld" id="nrow" hidden><span>Number of bets (0 runs until you stop)</span><div class="row"><input id="nb" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Number of bets"></div></div>
+      <div class="fld" id="nrow" hidden><span>Number of bets · 0 = no limit</span><div class="row"><input id="nb" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Number of bets"></div></div>
       <button id="go">Place bet</button>
-      <button id="demo" class="link">Free practice round to ×1500</button>
+      <button id="demo" class="link">Free practice round</button>
     </div>
     <div class="plh"><span id="pc">0 players</span><b id="pt">$0.00</b></div>
     <ul class="players" id="players"></ul>
   </aside>
   <div class="stage" id="house">
+    <div class="msg" aria-live="polite"><span id="msg">Next round soon. <em>Place your bet.</em></span></div>
     <div class="fig" id="fig" role="button" tabindex="0" aria-label="Alarm clock. Tap or press space to place a bet during the countdown, or to cash out during the round"><canvas id="cv"></canvas></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="msg" id="msg" aria-live="polite">Next round soon. <em>Place your bet.</em></div>
     <div class="strip" id="strip"></div>
   </div>
 </section>
@@ -145,7 +149,7 @@ td.w{color:var(--grn);font-weight:600}td.l{color:var(--mut)}td.you{color:var(--a
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),fig=$('fig');
-const KEY='tumbler.v1',AXW=74;
+const KEY='tumbler.v1';
 // HOUSE TUNING
 const RTP=.95;               // P(alarm ≥ x) = RTP / x, so 5% of rounds ring at ×1.00
 const RATE=.094,ACC=.000707; // multiplier = e^(RATE·t + ACC·t²): ×2 at 7s, ×10 at 21s, ×100 at 38s, ×1500 at 55s
@@ -283,13 +287,13 @@ function ui(){
   for(const el of document.querySelectorAll('.pad .mini,.pad .chip,#amt,#ac'))el.disabled=lock;
   for(const el of document.querySelectorAll('[data-q]'))el.setAttribute('aria-pressed',+el.dataset.q===save.stake);
   for(const el of document.querySelectorAll('[data-p]'))el.setAttribute('aria-pressed',+el.dataset.p===save.autoCash);
-  $('achint').innerHTML=save.autoCash?`Cashes out at ${fmt(save.autoCash)} · wins <b>${usd(cents(save.stake*save.autoCash))}</b>`:'Off: you cash out yourself';
+  $('achint').innerHTML=save.autoCash?`Wins <b>${usd(cents(save.stake*save.autoCash))}</b> at ${fmt(save.autoCash)}`:'';
   sndUi();
   if(document.activeElement!==$('amt'))$('amt').value=save.stake.toFixed(2);
   if(document.activeElement!==$('ac'))$('ac').value=save.autoCash?save.autoCash.toFixed(2):'';
   // recent results: red under ×2, green ×2–10, gold ×10 and up; online, each one opens its fairness check
   const tier=c=>c>=10?'x j':c>=2?'x g':'x',lbl=c=>(+c).toFixed(2)+'x';
-  $('strip').innerHTML='<span class="t">Recent</span>'+(NET&&NET.hist?NET.hist.slice(0,30).map(x=>{const c=Math.min(MAXM,x.alarm);
+  $('strip').innerHTML='<span class="t">Recent</span>'+((NET&&NET.hist?NET.hist.length:save.crashes.length)?'':'<span class="t e">No rounds yet</span>')+(NET&&NET.hist?NET.hist.slice(0,30).map(x=>{const c=Math.min(MAXM,x.alarm);
     return `<a class="${tier(c)}" href="verify.html?${new URLSearchParams({seed:x.seed,hash:x.hash,salt:NET.salt})}" target="_blank" rel="noopener" aria-label="Round ${x.id}: ${lbl(c)}. Verify">${lbl(c)}</a>`}):
     save.crashes.map(c=>`<span class="${tier(c)}">${lbl(c)}</span>`)).join('');
   players();
@@ -348,7 +352,7 @@ function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const run=S.phase==='run',since=(now-S.endAt)/1000,showing=!run&&since<showFor()&&S.end;
   const al=showing&&S.end!=='max',happy=(run&&S.out)||(showing&&S.end==='max'),idle=!run&&!showing,sleep=idle&&S.wait>3,wake=idle&&!sleep,ws=wake?3-S.wait:9;
-  const AW=W-(W<520?54:AXW),r=Math.min(AW/2.75,H/3),c=AW/2,cy=H/2+r*.12;
+  const r=Math.min(W/2.7,H/2.92),c=W/2,cy=H/2+r*.03;
   const ring=al?Math.max(0,1-since/1.6):showing&&S.end==='max'?Math.max(0,1-since/4):0;
   // running: the clock hops (faster as the multiplier climbs) and rocks a little
   // the hop starts as a gentle bob and grows with the multiplier
@@ -416,15 +420,17 @@ function draw(now){
   for(let i=0;i<DIAL.length*5;i++){const a=i*STEP/5,maj=i%5===0,[x1,y1]=P(a,r*.95),[x2,y2]=P(a,maj?r*.86:r*.9);
     cx.strokeStyle=am>0&&a<=am?'#fff':FI;cx.lineWidth=maj?r*.022:r*.01;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
   const fs=Math.max(11,r*.105);cx.font=`900 ${fs}px "Big Shoulders Display",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
-  DIAL.forEach((x,i)=>{const [tx,ty]=P(i*STEP,r*.74),e=pe(i),on=am>0&&am>=i*STEP-.01;
+  DIAL.forEach((x,i)=>{const [tx,ty]=P(i*STEP,r*.74),e=pe(i),on=am>0&&am>=i*STEP-.01,minor=i%2===1;
+    // only every other multiplier is labelled; the rest flash up as the hand passes them
+    if(minor&&!e)return;
     if(e){cx.strokeStyle=`rgba(139,92,255,${e})`;cx.lineWidth=r*.02;cx.beginPath();cx.arc(tx,ty,r*(.07+(1-e)*.12),0,7);cx.stroke()}
-    cx.save();cx.translate(tx,ty);const sc=1+.55*e*e;cx.scale(sc,sc);cx.fillStyle=on?TR:FI;cx.fillText('×'+x,0,0);cx.restore()});
+    cx.save();cx.translate(tx,ty);const sc=1+.55*e*e;cx.scale(sc,sc);if(minor)cx.globalAlpha=Math.min(1,e*1.6);cx.fillStyle=on?TR:FI;cx.fillText('×'+x,0,0);cx.restore()});
   // face: watches the hand, panics at the alarm, grins when you are out, dozes in the countdown
   // mood climbs with the multiplier: calm, eyebrows up (×3), sweating (×10), star-struck (×50)
   const lvl=run&&!happy?(m>=50?3:m>=10?2:m>=3?1:0):0;
   const ha2=rad(am);let lx=Math.cos(ha2)*r*.035,ly=Math.sin(ha2)*r*.035;
   if(wake){lx=0;ly=-r*.035}else if(glance&&(lvl===0)&&!al){lx=LIFE.gdir*r*.035;ly=-r*.025}
-  for(const sx of [-1,1]){const ex=c+sx*r*.2,ey=cy-r*.3;
+  for(const sx of [-1,1]){const ex=c+sx*r*.21,ey=cy-r*.38;
     cx.strokeStyle=FI;cx.lineWidth=r*.03;
     if(lvl>=1&&!al){const lift=r*(.03+.025*lvl);cx.lineWidth=r*.025;cx.beginPath();cx.arc(ex,ey-r*.12-lift+r*.12,r*.08,Math.PI*(sx<0?1.25:1.35),Math.PI*(sx<0?1.65:1.75));cx.stroke();cx.lineWidth=r*.03}
     if(lvl===3){cx.save();cx.translate(ex,ey);cx.rotate(RM?0:now/700*sx);cx.fillStyle='#ffc93c';cx.beginPath();
@@ -435,36 +441,37 @@ function draw(now){
     else{const big=al?1.25:wake&&ws<.7?1.15:1;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(ex,ey,r*.075*big,r*.095*big,0,0,7);cx.fill();cx.stroke();
       cx.fillStyle=INK;cx.beginPath();cx.arc(ex+(al?0:lx),ey+(al?0:ly),r*(al?.028:.045),0,7);cx.fill();
       cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+(al?0:lx)+r*.015,ey+(al?0:ly)-r*.018,r*.012,0,7);cx.fill()}
-    cx.fillStyle=DK?'rgba(255,105,160,.32)':'rgba(255,120,110,.45)';cx.beginPath();cx.ellipse(c+sx*r*.36,cy+r*.2,r*.07,r*.045,0,0,7);cx.fill()}
+    cx.fillStyle=DK?'rgba(255,105,160,.32)':'rgba(255,120,110,.45)';cx.beginPath();cx.ellipse(c+sx*r*.4,cy+r*.36,r*.07,r*.045,0,0,7);cx.fill()}
   cx.strokeStyle=FI;cx.lineWidth=r*.03;cx.fillStyle='#c2301f';
-  if(al){cx.beginPath();cx.ellipse(c,cy+r*.36,r*.06,r*.075,0,0,7);cx.fill();cx.stroke()}
-  else if(happy){cx.beginPath();cx.arc(c,cy+r*.29,r*.12,.1*Math.PI,.9*Math.PI);cx.closePath();cx.fill();cx.stroke()}
-  else if(lvl>=2){cx.beginPath();cx.ellipse(c,cy+r*.3,r*(lvl===3?.11:.08),r*(lvl===3?.08:.06),0,0,7);cx.fill();cx.stroke()}
-  else if(wake&&ws<.7){cx.beginPath();cx.ellipse(c,cy+r*.33,r*.07,r*.06*(.5+st),0,0,7);cx.fill();cx.stroke()}
-  else if(sleep){cx.beginPath();cx.arc(c,cy+r*.36,r*.035,0,7);cx.stroke();
-    cx.fillStyle=FI;for(let k=0;k<3;k++){const ph=((now/1000+k*.7)%2.1)/2.1;cx.globalAlpha=1-ph;cx.font=`900 ${r*(.08+k*.03)}px "Big Shoulders Display",sans-serif`;cx.fillText('z',c+r*(.33+k*.07+ph*.05),cy-r*(.28+k*.08+ph*.08))}cx.globalAlpha=1}
-  else{cx.beginPath();cx.arc(c,cy+r*.27,r*(lvl?.12:.1),.2*Math.PI,.8*Math.PI);cx.stroke()}
-  if(lvl>=2&&!al){const ph=RM?.3:(now/1300)%1,dx=c+r*.46,dy=cy-r*.42+ph*r*.22;cx.globalAlpha=1-ph*.6;cx.fillStyle='#7cc7ff';cx.strokeStyle=FI;cx.lineWidth=r*.018;
+  if(al){cx.beginPath();cx.ellipse(c,cy+r*.47,r*.06,r*.075,0,0,7);cx.fill();cx.stroke()}
+  else if(happy){cx.beginPath();cx.arc(c,cy+r*.4,r*.12,.1*Math.PI,.9*Math.PI);cx.closePath();cx.fill();cx.stroke()}
+  else if(lvl>=2){cx.beginPath();cx.ellipse(c,cy+r*.44,r*(lvl===3?.11:.08),r*(lvl===3?.08:.06),0,0,7);cx.fill();cx.stroke()}
+  else if(wake&&ws<.7){cx.beginPath();cx.ellipse(c,cy+r*.45,r*.07,r*.06*(.5+st),0,0,7);cx.fill();cx.stroke()}
+  else if(sleep){cx.beginPath();cx.arc(c,cy+r*.47,r*.035,0,7);cx.stroke();
+    cx.fillStyle=FI;for(let k=0;k<3;k++){const ph=((now/1000+k*.7)%2.1)/2.1;cx.globalAlpha=1-ph;cx.font=`900 ${r*(.08+k*.03)}px "Big Shoulders Display",sans-serif`;cx.fillText('z',c+r*(.33+k*.07+ph*.05),cy-r*(.36+k*.08+ph*.08))}cx.globalAlpha=1}
+  else{cx.beginPath();cx.arc(c,cy+r*.36,r*(lvl?.12:.1),.2*Math.PI,.8*Math.PI);cx.stroke()}
+  if(lvl>=2&&!al){const ph=RM?.3:(now/1300)%1,dx=c+r*.46,dy=cy-r*.5+ph*r*.22;cx.globalAlpha=1-ph*.6;cx.fillStyle='#7cc7ff';cx.strokeStyle=FI;cx.lineWidth=r*.018;
     cx.beginPath();cx.moveTo(dx,dy-r*.07);cx.quadraticCurveTo(dx+r*.05,dy,dx,dy+r*.03);cx.quadraticCurveTo(dx-r*.05,dy,dx,dy-r*.07);cx.fill();cx.stroke();cx.globalAlpha=1}
   // clock hand: points at the current multiplier
   {cx.save();cx.translate(c,cy);cx.rotate(ha2+Math.PI/2);if(idle)cx.globalAlpha=.28;
     cx.shadowColor='rgba(0,0,0,.25)';cx.shadowBlur=6;cx.shadowOffsetY=2;
     cx.fillStyle=HAND;cx.strokeStyle=HAND;cx.lineWidth=r*.03;
-    cx.beginPath();cx.moveTo(0,r*.16);cx.lineTo(0,-r*.46);cx.stroke();
+    // the hand starts outside the big readout so it never cuts through the number
+    cx.beginPath();cx.moveTo(0,-r*.3);cx.lineTo(0,-r*.46);cx.stroke();
     cx.beginPath();cx.moveTo(0,-r*.64);cx.bezierCurveTo(r*.085,-r*.57,r*.075,-r*.48,0,-r*.45);cx.bezierCurveTo(-r*.075,-r*.48,-r*.085,-r*.57,0,-r*.64);cx.fill();
-    cx.lineWidth=r*.025;cx.beginPath();cx.arc(0,r*.2,r*.045,0,7);cx.stroke();
-    cx.restore();
-    cx.fillStyle=BODY2;cx.strokeStyle=INK;cx.lineWidth=r*.02;cx.beginPath();cx.arc(c,cy,r*.045,0,7);cx.fill();cx.stroke()}
+    cx.restore()}
   // centre readout
   let big,money,col=FI,mcol=DK?'#b8afd6':'#5b4524';
   if(run){big=fmt(S.base);money=S.out?`cashed ${usd(cents(S.bet*S.out))}`:S.bet?`${usd(pot())}${S.practice?' · practice':''}`:'no bet this round';if(S.out)mcol=DK?'#34d399':'#127a45'}
   else if(showing){big=fmt(S.lastC);money=S.end==='lost'?'pot lost':S.end==='max'?`JACKPOT · ${usd(cents((S.betDone||save.stake)*MAXM))}`:'alarm!';col=al?TR:FI;mcol=al?TR:DK?'#34d399':'#127a45'}
   else{big=String(Math.ceil(S.wait));money=''}
   cx.lineJoin='round';
-  cx.font=`900 ${r*.25}px "Big Shoulders Display",sans-serif`;cx.strokeStyle=DK?(al?'#3a1218':'#1d182b'):FC;cx.lineWidth=r*.07;cx.strokeText(big,c,cy-r*.03);
-  cx.fillStyle=col;cx.fillText(big,c,cy-r*.03);
-  if(money){cx.font=`700 ${Math.max(12,r*.075)}px Inter,sans-serif`;cx.lineWidth=r*.05;cx.strokeText(money,c,cy+r*.13);
-  cx.fillStyle=mcol;cx.fillText(money,c,cy+r*.13)}
+  const by=cy-r*.04,glw=run?(S.out?'rgba(52,211,153,.55)':'rgba(139,92,255,.75)'):al?'rgba(255,91,71,.6)':showing?'rgba(255,211,77,.6)':'rgba(139,92,255,.45)';
+  cx.font=`900 ${r*.38}px "Big Shoulders Display",sans-serif`;cx.strokeStyle=DK?(al?'#3a1218':'#1d182b'):FC;cx.lineWidth=r*.07;cx.strokeText(big,c,by);
+  if(DK&&!RM){cx.shadowColor=glw;cx.shadowBlur=r*.16}
+  cx.fillStyle=col;cx.fillText(big,c,by);cx.shadowBlur=0;
+  if(money){cx.font=`700 ${Math.max(12,r*.08)}px Inter,sans-serif`;cx.lineWidth=r*.05;cx.strokeText(money,c,cy+r*.2);
+  cx.fillStyle=mcol;cx.fillText(money,c,cy+r*.2)}
   {cx.save();cx.beginPath();cx.arc(c,cy,r*.985,0,7);cx.clip();
     const gg=cx.createLinearGradient(c-r,cy-r,c,cy);gg.addColorStop(0,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(255,255,255,0)');
     cx.fillStyle=gg;cx.beginPath();cx.arc(c,cy,r*.93,Math.PI*1.02,Math.PI*1.62);cx.arc(c+r*.12,cy+r*.12,r*.93,Math.PI*1.55,Math.PI*1.05,true);cx.closePath();cx.fill();
@@ -472,21 +479,7 @@ function draw(now){
   cx.restore();
   // bills in front of the clock are kept off its body, so the face is never covered
   cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.arc(c+shx,cy-hop,r*1.14,0,7);cx.clip('evenodd');drawParts(c,cy,r,true);cx.restore();
-  drawAxis(AW,m,run,al);
 }
-// right-hand multiplier scale, like a crash graph's y-axis; the band follows the current multiplier
-function drawAxis(x0,m,run,al){
-  const top=12,bot=H-14,lo=1,hi=Math.max(2.5,m*1.25),span=Math.log(hi/lo),Y=v=>bot-(Math.log(v/lo)/span)*(bot-top);
-  const nice=[1,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2,2.2,2.5,3,3.5,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100,120,150,200,250,300,400,500,600,800,1000,1200,1500,2000];
-  cx.fillStyle='#131316';cx.fillRect(x0,0,W-x0,H);
-  cx.font='600 11px Inter,sans-serif';cx.textAlign='right';cx.textBaseline='middle';
-  let lastY=1e9;for(const v of nice){if(v>hi)break;const y=Y(v);if(lastY-y<18)continue;lastY=y;
-    cx.strokeStyle='#34343d';cx.lineWidth=1;cx.beginPath();cx.moveTo(x0+8,y);cx.lineTo(x0+18,y);cx.stroke();
-    cx.fillStyle='#9a9aa8';cx.fillText((v>=100?String(v):v.toFixed(2))+'x',W-6,y)}
-  if(m>1||run){const y=Y(Math.max(1,m));cx.fillStyle=al?TRAIL:'#8b5cff';cx.beginPath();cx.moveTo(x0+4,y);cx.lineTo(x0+14,y-6);cx.lineTo(x0+14,y+6);cx.closePath();cx.fill();
-    cx.fillRect(x0+2,y,3,bot-y)}
-}
-
 // cash spewing out of the running clock: bills and coins, in face-radius units from the clock centre
 const parts=[],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let spawn=0,DT=0;
 function burst(){const n=RM?30:180,CONF=['#8b5cff','#b39bff','#ffd34d','#fff1b8'];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.6+Math.random()*1.8,u=Math.random();
