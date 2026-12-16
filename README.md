@@ -1,4 +1,4 @@
-# Tumbler
+# Tinkr
 
 An alarm-clock crash game with provably fair rounds. Play money only.
 

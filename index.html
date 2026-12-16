@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tumbler</title>
-<meta name="claude:search" content="Tumbler is a crash-style betting game in a casino-style layout: a bet panel with manual and auto modes, a live players list, a game stage where a friendly alarm clock hops and spews dollar bills while the multiplier climbs until a random alarm rings, a strip of recent results and a table of all, high and lucky wins. Like Aviator or other crash games, played with play money.">
+<title>Tinkr</title>
+<meta name="claude:search" content="Tinkr is a crash-style betting game in a casino-style layout: a bet panel with manual and auto modes, a live players list, a game stage where a friendly alarm clock hops and spews dollar bills while the multiplier climbs until a random alarm rings, a strip of recent results and a table of all, high and lucky wins. Like Aviator or other crash games, played with play money.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ td.w{color:var(--grn);font-weight:600}td.l{color:var(--mut)}td.you{color:var(--a
 </style></head><body>
 <div class="app">
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="#ffc93c" stroke="#2b1d0e" stroke-width="2.5"/><circle cx="16" cy="18" r="7.5" fill="#1d182b"/><path d="M6 9a5 5 0 0 1 6-4M26 9a5 5 0 0 0-6-4" stroke="#e39b12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 18V13M16 18l3 2" stroke="#efeaff" stroke-width="2" stroke-linecap="round"/></svg>Tumbler</div>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="#ffc93c" stroke="#2b1d0e" stroke-width="2.5"/><circle cx="16" cy="18" r="7.5" fill="#1d182b"/><path d="M6 9a5 5 0 0 1 6-4M26 9a5 5 0 0 0-6-4" stroke="#e39b12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 18V13M16 18l3 2" stroke="#efeaff" stroke-width="2" stroke-linecap="round"/></svg>Tinkr</div>
   <div class="tb"><button class="snd" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6" hidden/></svg></button><details class="fx"><summary>Effects</summary><div class="fxm"><label><input type="checkbox" data-fx="dark"> Dark clock face</label><label><input type="checkbox" data-fx="glow"> Violet glow</label><label><input type="checkbox" data-fx="gold"> Violet + gold jackpot</label><label><input type="checkbox" data-fx="toast"> Win toast</label></div></details><div class="wal">Balance <b id="bal">$1,000.00</b></div><span class="pill">Max win ×1500</span></div>
 </header>
 <div class="tick" role="region" aria-label="Big wins"><span class="lv"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 0v1.7A2 2 0 0 0 18 8z"/></svg>BIG WINS</span><div class="vw" id="tick"></div></div>
@@ -331,7 +331,7 @@ function renderFeed(){
   else if(tab==='lucky')r=r.filter(x=>x.m>0).sort((a,b)=>b.m-a.m);
   else if(tab==='mine')r=r.filter(x=>x.u==='You');
   r=r.slice(0,25);
-  $('rows').innerHTML=r.length?r.map(x=>`<tr><td>Tumbler</td><td class="${x.u==='You'?'you':x.u==='(Hidden)'?'hid':''}">${esc(x.u)}</td><td class="hide-s">${esc(x.t)}</td><td class="n">${usd(x.w)}</td><td class="n ${x.m?'w':'l'}">${x.m?(+x.m).toFixed(2):'0.00'}x</td><td class="n ${x.p>0?'w':'l'}">${usd(x.p)}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--mut)">No bets here yet.</td></tr>';
+  $('rows').innerHTML=r.length?r.map(x=>`<tr><td>Tinkr</td><td class="${x.u==='You'?'you':x.u==='(Hidden)'?'hid':''}">${esc(x.u)}</td><td class="hide-s">${esc(x.t)}</td><td class="n">${usd(x.w)}</td><td class="n ${x.m?'w':'l'}">${x.m?(+x.m).toFixed(2):'0.00'}x</td><td class="n ${x.p>0?'w':'l'}">${usd(x.p)}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--mut)">No bets here yet.</td></tr>';
   $('sum').textContent=tab==='mine'&&save.staked?`Your return so far: ${Math.round(save.paid/save.staked*100)}% (${usd(save.paid)} back from ${usd(save.staked)} wagered).`:'';
 }
 // controls

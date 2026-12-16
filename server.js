@@ -1,4 +1,4 @@
-// Tumbler game server: runs every round, decides each alarm point from a
+// Tinkr game server: runs every round, decides each alarm point from a
 // provably fair hash chain, and keeps play-money balances. Node 18+, no dependencies.
 //
 //   node server.js            → http://localhost:8080
@@ -200,5 +200,5 @@ http.createServer(async (req, res) => {
   } catch (e) { json(res, 400, { error: 'bad request' }) }
 }).listen(PORT, () => {
   startWait();
-  console.log(`Tumbler on http://localhost:${PORT}  ·  round ${st.k} of ${st.N}  ·  terminating hash ${st.terminal}`);
+  console.log(`Tinkr on http://localhost:${PORT}  ·  round ${st.k} of ${st.N}  ·  terminating hash ${st.terminal}`);
 });
