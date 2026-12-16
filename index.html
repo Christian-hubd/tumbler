@@ -369,7 +369,7 @@ let W=0,H=0,dpr=1;
 const ro=new ResizeObserver(()=>{dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr});ro.observe(fig);
 const rad=a=>(a-90)*Math.PI/180;
 // every multiplier on the dial, like the hours on a clock; the hand points at the current one, red trail behind
-const DIAL=[1,1.5,2,3,5,10,20,50,100,250,500,1000,1500],STEP=360/DIAL.length;
+const DIAL=[1,2,5,10,20,50,100,200,500,1000,1500],STEP=360/DIAL.length;
 const angOf=m=>{if(m<=1)return 0;for(let i=0;i<DIAL.length-1;i++)if(m<DIAL[i+1])return(i+Math.log(m/DIAL[i])/Math.log(DIAL[i+1]/DIAL[i]))*STEP;return(DIAL.length-1)*STEP};
 const INK='#2b1d0e',FACE='#fffaf0',TRAIL='#e8402f';
 function draw(now){
@@ -452,11 +452,9 @@ function draw(now){
   for(let i=0;i<DIAL.length*5;i++){const a=i*STEP/5,maj=i%5===0,[x1,y1]=P(a,r*.95),[x2,y2]=P(a,maj?r*.86:r*.9);
     cx.strokeStyle=am>0&&a<=am?'#fff':FI;cx.lineWidth=maj?r*.022:r*.01;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
   const fs=Math.max(11,r*.105);cx.font=`900 ${fs}px "Big Shoulders Display",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
-  DIAL.forEach((x,i)=>{const [tx,ty]=P(i*STEP,r*.74),e=pe(i),on=am>0&&am>=i*STEP-.01,minor=i%2===1;
-    // only every other multiplier is labelled; the rest flash up as the hand passes them
-    if(minor&&!e)return;
+  DIAL.forEach((x,i)=>{const [tx,ty]=P(i*STEP,r*.74),e=pe(i),on=am>0&&am>=i*STEP-.01;
     if(e){cx.strokeStyle=`rgba(139,92,255,${e})`;cx.lineWidth=r*.02;cx.beginPath();cx.arc(tx,ty,r*(.07+(1-e)*.12),0,7);cx.stroke()}
-    cx.save();cx.translate(tx,ty);const sc=1+.55*e*e;cx.scale(sc,sc);if(minor)cx.globalAlpha=Math.min(1,e*1.6);cx.fillStyle=on?TR:FI;cx.fillText('×'+x,0,0);cx.restore()});
+    cx.save();cx.translate(tx,ty);const sc=1+.55*e*e;cx.scale(sc,sc);cx.fillStyle=on?TR:FI;cx.fillText('×'+x,0,0);cx.restore()});
   // face: watches the hand, panics at the alarm, grins when you are out, dozes in the countdown
   // mood climbs with the multiplier: calm, eyebrows up (×3), sweating (×10), star-struck (×50)
   const lvl=run&&!happy?(m>=50?3:m>=10?2:m>=3?1:0):0;
