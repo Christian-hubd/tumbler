@@ -82,6 +82,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .strip span{flex:none;font:700 17px "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums;color:var(--red)}
 .strip span.g{color:var(--grn)}
 .strip .t{font:600 12px Inter,sans-serif;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fair{margin:10px 0 0;font:500 12px/1.6 Inter,sans-serif;color:var(--mut);overflow-wrap:anywhere}.fair b{color:var(--ink);font-weight:600}.fair code{font:12px ui-monospace,Menlo,monospace;color:var(--actT)}.fair a{color:var(--actT)}
 .feed{margin-top:22px}
 .ftabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -244,7 +245,13 @@ function endRound(kind){
   setTimeout(()=>$('house').classList.remove('alarm'),SHOW*1000);
   ui();renderFeed();
 }
-function msg(h){$('msg').innerHTML=h}
+function msg(h,cd){$('msg').innerHTML=h;S.cd=!!cd}
+// the countdown sentence lives in the status line, not on the clock face; only its number ticks,
+// and that number is hidden from screen readers so they are not interrupted every second
+const secs=n=>`${n} second${n===1?'':'s'}`;
+function nextMsg(){const n=Math.max(1,Math.ceil(S.wait)),el=$('cdn');
+  if(S.cd&&el&&el.dataset.bet===String(S.bet)){el.textContent=secs(n);return}
+  msg((S.bet?`<span class="g">Bet ${usd(S.bet)} placed.</span> Round starts in `:'Next round in ')+`<span id="cdn" data-bet="${S.bet}" aria-hidden="true">${secs(n)}</span><span class="sr">a few seconds</span>.`+(S.bet?'':' <em>Place your bet.</em>'),true)}
 let toastT=0;function toast(title,amt,jp){if(!save.fx.toast)return;const t=$('toast');t.innerHTML=`<span>${esc(title)}</span><b>${esc(amt)}</b>`;t.classList.toggle('jp',!!jp);t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),jp?5000:3200)}
 
 let ac;function tone(f,d,at=0,type='triangle',v=.1){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -261,6 +268,7 @@ function liveUi(){
 }
 function ui(){
   const wait=S.phase==='wait',lock=!wait||!!S.bet;
+  if(wait&&S.cleared&&S.cd!==false&&READY)nextMsg();
   liveUi();
   $('bal').textContent=usd(save.bal);
   $('demo').disabled=!wait;
@@ -335,7 +343,8 @@ function draw(now){
     const g0=cx.createRadialGradient(c,cy,r*.5,c,cy,r*(1.7+.7*k));g0.addColorStop(0,jp?`rgba(255,201,60,${a})`:`rgba(139,92,255,${a})`);g0.addColorStop(.55,`rgba(139,92,255,${a*(jp?.45:.35)})`);g0.addColorStop(1,'rgba(139,92,255,0)');cx.fillStyle=g0;cx.fillRect(0,0,W,H)}
   if(jp&&save.fx.gold&&!RM)for(let k=0;k<3;k++){const t=since-k*.35;if(t>0&&t<1.6){cx.strokeStyle=k%2?'rgba(255,211,77,'+(1-t/1.6)*.9+')':'rgba(139,92,255,'+(1-t/1.6)*.9+')';cx.lineWidth=r*.05*(1-t/1.6)+1;cx.beginPath();cx.arc(c,cy,r*(1.1+t*1.5),0,7);cx.stroke()}}
   updParts();drawParts(c,cy,r,false);
-  cx.save();cx.translate(ring?Math.sin(now/16)*r*.035*ring:0,-hop);
+  const shx=ring?Math.sin(now/16)*r*.035*ring:0;
+  cx.save();cx.translate(shx,-hop);
   cx.translate(c,cy+r*1.3);cx.rotate(tilt);cx.scale(1-breathe*.5-st*.04,1+breathe+st*.09);cx.translate(-c,-cy-r*1.3);
   const P=(a,d)=>[c+Math.cos(rad(a))*d,cy+Math.sin(rad(a))*d];
   const BODY=al?'#ff6a55':'#ffc93c',BODY2=al?'#c2301f':'#e39b12';
@@ -423,18 +432,19 @@ function draw(now){
   let big,money,col=FI,mcol=DK?'#b8afd6':'#5b4524';
   if(run){big=fmt(S.base);money=S.out?`cashed ${usd(cents(S.bet*S.out))}`:S.bet?`${usd(pot())}${S.practice?' · practice':''}`:'no bet this round';if(S.out)mcol=DK?'#34d399':'#127a45'}
   else if(showing){big=fmt(S.lastC);money=S.end==='lost'?'pot lost':S.end==='max'?`JACKPOT · ${usd(cents((S.betDone||save.stake)*MAXM))}`:'alarm!';col=al?TR:FI;mcol=al?TR:DK?'#34d399':'#127a45'}
-  else{big=String(Math.ceil(S.wait));money=S.bet?`bet ${usd(S.bet)} · next round`:'next round · place a bet'}
+  else{big=String(Math.ceil(S.wait));money=''}
   cx.lineJoin='round';
   cx.font=`900 ${r*.25}px "Big Shoulders Display",sans-serif`;cx.strokeStyle=DK?(al?'#3a1218':'#1d182b'):FC;cx.lineWidth=r*.07;cx.strokeText(big,c,cy-r*.03);
   cx.fillStyle=col;cx.fillText(big,c,cy-r*.03);
-  cx.font=`700 ${Math.max(12,r*.075)}px Inter,sans-serif`;cx.lineWidth=r*.05;cx.strokeText(money,c,cy+r*.13);
-  cx.fillStyle=mcol;cx.fillText(money,c,cy+r*.13);
+  if(money){cx.font=`700 ${Math.max(12,r*.075)}px Inter,sans-serif`;cx.lineWidth=r*.05;cx.strokeText(money,c,cy+r*.13);
+  cx.fillStyle=mcol;cx.fillText(money,c,cy+r*.13)}
   {cx.save();cx.beginPath();cx.arc(c,cy,r*.985,0,7);cx.clip();
     const gg=cx.createLinearGradient(c-r,cy-r,c,cy);gg.addColorStop(0,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(255,255,255,0)');
     cx.fillStyle=gg;cx.beginPath();cx.arc(c,cy,r*.93,Math.PI*1.02,Math.PI*1.62);cx.arc(c+r*.12,cy+r*.12,r*.93,Math.PI*1.55,Math.PI*1.05,true);cx.closePath();cx.fill();
     cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(c+r*.5,cy-r*.62,r*.06,r*.025,-.6,0,7);cx.fill();cx.restore()}
   cx.restore();
-  drawParts(c,cy,r,true);
+  // bills in front of the clock are kept off its body, so the face is never covered
+  cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.arc(c+shx,cy-hop,r*1.14,0,7);cx.clip('evenodd');drawParts(c,cy,r,true);cx.restore();
   drawAxis(AW,m,run,al);
 }
 // right-hand multiplier scale, like a crash graph's y-axis; the band follows the current multiplier
@@ -493,10 +503,10 @@ function loop(now){
     else if((uiT+=dt)>.05){uiT=0;liveUi()}}
   }else{
     const before=Math.ceil(S.wait);if(NET)S.wait=Math.max(0,(NET.waitEnds-snow())/1000);else S.wait-=dt;const after=Math.ceil(S.wait);
-    if(after!==before){if(after<=3&&after>0)tone(500,.05);if(after===3)tone(1250,.35,0,'triangle',.03);liveUi()}
+    if(after!==before){if(S.cleared&&S.cd)nextMsg();if(after<=3&&after>0)tone(500,.05);if(after===3)tone(1250,.35,0,'triangle',.03);liveUi()}
     if((now-S.endAt)/1000>=showFor()&&!S.cleared){S.cleared=true;if(NET)netPlayers(NET.next);else seedBots();
       if(S.auto)placeBet()||(S.auto=false);
-      msg(S.bet?`Bet ${usd(S.bet)} placed. Next round starting soon.`:'Next round soon. <em>Place your bet.</em>');ui()}
+      nextMsg();ui()}
     if(S.cleared){let ch=false;const el=WAIT-S.wait;for(const b of S.bots)if(!b.in&&el>=b.joinAt){b.in=true;ch=true}if(ch)players()}
     if(S.wait<=0&&!NET)startRound();
   }
