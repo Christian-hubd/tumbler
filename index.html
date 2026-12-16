@@ -58,6 +58,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #go{min-height:52px;border-radius:10px;background:var(--act);color:#fff;font-weight:700;font-size:16px;margin-top:4px}
 #go.cancel{background:#26262d;color:var(--ink)}
 #go.cash{background:var(--grn);color:#062411}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.chip{min-height:34px;border-radius:8px;background:#26262d;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid transparent}
+.chip:hover:not(:disabled){background:#32323b}
+.chip[aria-pressed=true]{border-color:var(--act);color:var(--actT);background:#241d3d}
+.hint{font-size:12px;color:var(--mut);margin:6px 2px 0;min-height:1.45em}.hint b{color:var(--grn);font-weight:700}
+.snd{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:99px;color:var(--ink)}
+.snd svg{width:18px;height:18px}.snd[aria-pressed=false]{color:var(--mut)}
 .link{min-height:40px;color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .plh{display:flex;justify-content:space-between;padding:10px 14px;font-size:13px;font-weight:700;color:var(--mut);border-top:1px solid var(--line)}
 .plh b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -79,9 +86,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .msg{position:absolute;top:12px;left:16px;right:90px;text-shadow:0 1px 3px #000;font-weight:600;font-size:14px;pointer-events:none;text-wrap:balance}
 .msg em{font-style:normal;color:var(--actT)}.msg .r{color:var(--red)}.msg .g{color:var(--grn)}
 .strip{display:flex;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#131316;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
-.strip span{flex:none;font:700 17px "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums;color:var(--red)}
-.strip span.g{color:var(--grn)}
-.strip .t{font:600 12px Inter,sans-serif;color:var(--mut)}
+.strip .x{flex:none;font:700 16px/1 "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums;padding:5px 9px;border-radius:99px;color:var(--red);background:#f43f5e1c;text-decoration:none}
+.strip .x.g{color:var(--grn);background:#34d3991c}.strip .x.j{color:#ffd34d;background:#ffd34d22}
+.strip a.x:hover{outline:1px solid currentColor}.strip a.x:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.strip .t{flex:none;font:600 12px Inter,sans-serif;color:var(--mut)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fair{margin:10px 0 0;font:500 12px/1.6 Inter,sans-serif;color:var(--mut);overflow-wrap:anywhere}.fair b{color:var(--ink);font-weight:600}.fair code{font:12px ui-monospace,Menlo,monospace;color:var(--actT)}.fair a{color:var(--actT)}
 .feed{margin-top:22px}
@@ -97,20 +105,20 @@ tbody tr:nth-child(odd){background:#18181c}
 td.w{color:var(--grn);font-weight:600}td.l{color:var(--mut)}td.you{color:var(--actT);font-weight:700}td.hid{color:var(--mut);font-style:italic}
 .sum{font-size:13px;color:var(--mut);margin:10px 2px 0}
 .note{font-size:13px;color:var(--mut);margin:16px 2px 0;max-width:80ch}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr);height:auto}.stage{order:-1}.fig{flex:none;height:min(92vw,440px)}.ctl{border-right:0;border-top:1px solid var(--line)}.players{max-height:260px}}
+@media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}#go{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;min-height:60px;font-size:17px;margin:0;box-shadow:0 10px 30px -6px #000,0 0 0 1px #ffffff14}#go:disabled{opacity:1;background:#2a2a31;color:var(--mut)}.main{grid-template-columns:minmax(0,1fr);height:auto}.stage{order:-1}.fig{flex:none;height:min(92vw,440px)}.ctl{border-right:0;border-top:1px solid var(--line)}.players{max-height:260px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:10px 8px}.hide-s{display:none}.tb .pill{display:none}}
 </style></head><body>
 <div class="app">
 <header class="top">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="#ffc93c" stroke="#2b1d0e" stroke-width="2.5"/><circle cx="16" cy="18" r="7.5" fill="#1d182b"/><path d="M6 9a5 5 0 0 1 6-4M26 9a5 5 0 0 0-6-4" stroke="#e39b12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 18V13M16 18l3 2" stroke="#efeaff" stroke-width="2" stroke-linecap="round"/></svg>Tumbler</div>
-  <div class="tb"><details class="fx"><summary>Effects</summary><div class="fxm"><label><input type="checkbox" data-fx="dark"> Dark clock face</label><label><input type="checkbox" data-fx="glow"> Violet glow</label><label><input type="checkbox" data-fx="gold"> Violet + gold jackpot</label><label><input type="checkbox" data-fx="toast"> Win toast</label></div></details><span>Balance <b id="bal">$1,000.00</b></span><span class="pill">Max win ×1500</span></div>
+  <div class="tb"><button class="snd" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6" hidden/></svg></button><details class="fx"><summary>Effects</summary><div class="fxm"><label><input type="checkbox" data-fx="dark"> Dark clock face</label><label><input type="checkbox" data-fx="glow"> Violet glow</label><label><input type="checkbox" data-fx="gold"> Violet + gold jackpot</label><label><input type="checkbox" data-fx="toast"> Win toast</label></div></details><span>Balance <b id="bal">$1,000.00</b></span><span class="pill">Max win ×1500</span></div>
 </header>
 <section class="main">
   <aside class="ctl">
     <div class="tabs" role="tablist"><button role="tab" data-mode="manual" aria-selected="true">Manual</button><button role="tab" data-mode="auto" aria-selected="false">Auto</button></div>
     <div class="pad">
-      <div class="fld"><span>Bet amount</span><div class="row"><b class="cur">$</b><input id="amt" type="number" inputmode="decimal" min="0.1" step="0.01" aria-label="Bet amount in dollars"><button class="mini" data-k="half" aria-label="Halve bet">½</button><button class="mini" data-k="dbl" aria-label="Double bet">2×</button><button class="mini" data-k="max">Max</button></div></div>
-      <div class="fld"><span>Auto cashout</span><div class="row"><input id="ac" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="Off (e.g. 2.00)" aria-label="Auto cashout multiplier"><button class="mini" id="acx" aria-label="Clear auto cashout">✕</button></div></div>
+      <div class="fld"><span>Bet amount</span><div class="row"><b class="cur">$</b><input id="amt" type="number" inputmode="decimal" min="0.1" step="0.01" aria-label="Bet amount in dollars"><button class="mini" data-k="half" aria-label="Halve bet">½</button><button class="mini" data-k="dbl" aria-label="Double bet">2×</button><button class="mini" data-k="max">Max</button></div><div class="chips" aria-label="Quick bet amounts"><button class="chip" data-q="1">$1</button><button class="chip" data-q="5">$5</button><button class="chip" data-q="25">$25</button><button class="chip" data-q="100">$100</button></div></div>
+      <div class="fld"><span>Auto cashout</span><div class="row"><input id="ac" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="Off (e.g. 2.00)" aria-label="Auto cashout multiplier"><button class="mini" id="acx" aria-label="Clear auto cashout">✕</button></div><div class="chips" aria-label="Auto cashout presets"><button class="chip" data-p="1.5">×1.5</button><button class="chip" data-p="2">×2</button><button class="chip" data-p="5">×5</button><button class="chip" data-p="10">×10</button></div><p class="hint" id="achint"></p></div>
       <div class="fld" id="nrow" hidden><span>Number of bets (0 runs until you stop)</span><div class="row"><input id="nb" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Number of bets"></div></div>
       <button id="go">Place bet</button>
       <button id="demo" class="link">Free practice round to ×1500</button>
@@ -147,7 +155,7 @@ let save={bal:1000,stake:25,autoCash:0,crashes:[],feed:[],staked:0,paid:0,fx:{gl
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!Array.isArray(save.crashes))save.crashes=[];if(!Array.isArray(save.feed))save.feed=[];
 if(!(save.stake>0))save.stake=25;
-if(!save.fx||typeof save.fx!=='object')save.fx={glow:true,gold:true,toast:true};if(save.fx.dark===undefined)save.fx.dark=true;
+if(!save.fx||typeof save.fx!=='object')save.fx={glow:true,gold:true,toast:true};if(save.fx.dark===undefined)save.fx.dark=true;if(save.sound===undefined)save.sound=true;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const cents=v=>Math.floor(v*100+1e-6)/100;
 const usd=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -248,13 +256,13 @@ function endRound(kind){
 function msg(h,cd){$('msg').innerHTML=h;S.cd=!!cd}
 // the countdown sentence lives in the status line, not on the clock face; only its number ticks,
 // and that number is hidden from screen readers so they are not interrupted every second
-const secs=n=>`${n} second${n===1?'':'s'}`;
+const secs=n=>`${n}s`;
 function nextMsg(){const n=Math.max(1,Math.ceil(S.wait)),el=$('cdn');
   if(S.cd&&el&&el.dataset.bet===String(S.bet)){el.textContent=secs(n);return}
-  msg((S.bet?`<span class="g">Bet ${usd(S.bet)} placed.</span> Round starts in `:'Next round in ')+`<span id="cdn" data-bet="${S.bet}" aria-hidden="true">${secs(n)}</span><span class="sr">a few seconds</span>.`+(S.bet?'':' <em>Place your bet.</em>'),true)}
+  msg((S.bet?`<span class="g">Bet ${usd(S.bet)} placed.</span> Starts in `:'Next round in ')+`<span id="cdn" data-bet="${S.bet}" aria-hidden="true">${secs(n)}</span><span class="sr">a few seconds</span>.`+(S.bet?'':' <em>Place your bet.</em>'),true)}
 let toastT=0;function toast(title,amt,jp){if(!save.fx.toast)return;const t=$('toast');t.innerHTML=`<span>${esc(title)}</span><b>${esc(amt)}</b>`;t.classList.toggle('jp',!!jp);t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),jp?5000:3200)}
 
-let ac;function tone(f,d,at=0,type='triangle',v=.1){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+let ac;function tone(f,d,at=0,type='triangle',v=.1){if(!save.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 
 function liveUi(){
   const run=S.phase==='run',go=$('go'),secs=Math.ceil(S.wait);
@@ -272,12 +280,21 @@ function ui(){
   liveUi();
   $('bal').textContent=usd(save.bal);
   $('demo').disabled=!wait;
-  for(const el of document.querySelectorAll('.pad .mini,#amt'))el.disabled=lock;
+  for(const el of document.querySelectorAll('.pad .mini,.pad .chip,#amt,#ac'))el.disabled=lock;
+  for(const el of document.querySelectorAll('[data-q]'))el.setAttribute('aria-pressed',+el.dataset.q===save.stake);
+  for(const el of document.querySelectorAll('[data-p]'))el.setAttribute('aria-pressed',+el.dataset.p===save.autoCash);
+  $('achint').innerHTML=save.autoCash?`Cashes out at ${fmt(save.autoCash)} · wins <b>${usd(cents(save.stake*save.autoCash))}</b>`:'Off: you cash out yourself';
+  sndUi();
   if(document.activeElement!==$('amt'))$('amt').value=save.stake.toFixed(2);
   if(document.activeElement!==$('ac'))$('ac').value=save.autoCash?save.autoCash.toFixed(2):'';
-  $('strip').innerHTML='<span class="t">Recent</span>'+save.crashes.map(c=>`<span class="${c>=2?'g':''}">${(+c).toFixed(2)}x</span>`).join('');
+  // recent results: red under ×2, green ×2–10, gold ×10 and up; online, each one opens its fairness check
+  const tier=c=>c>=10?'x j':c>=2?'x g':'x',lbl=c=>(+c).toFixed(2)+'x';
+  $('strip').innerHTML='<span class="t">Recent</span>'+(NET&&NET.hist?NET.hist.slice(0,30).map(x=>{const c=Math.min(MAXM,x.alarm);
+    return `<a class="${tier(c)}" href="verify.html?${new URLSearchParams({seed:x.seed,hash:x.hash,salt:NET.salt})}" target="_blank" rel="noopener" aria-label="Round ${x.id}: ${lbl(c)}. Verify">${lbl(c)}</a>`}):
+    save.crashes.map(c=>`<span class="${tier(c)}">${lbl(c)}</span>`)).join('');
   players();
 }
+function sndUi(){const b=$('snd');b.setAttribute('aria-pressed',save.sound);b.setAttribute('aria-label',save.sound?'Sound on. Turn sound off':'Sound off. Turn sound on');b.querySelector('.on').toggleAttribute('hidden',!save.sound);b.querySelector('.off').toggleAttribute('hidden',save.sound)}
 function showRefill(){if(!$('refill'))$('demo').insertAdjacentHTML('afterend','<button id="refill" class="link">Refill balance to $1,000</button>')}
 function renderFeed(){
   let r=save.feed;const tab=S.feedTab;
@@ -295,6 +312,11 @@ $('acx').addEventListener('click',()=>{save.autoCash=0;persist();ui()});
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-k]');
   if(k&&!k.disabled){const v=k.dataset.k==='half'?save.stake/2:k.dataset.k==='dbl'?save.stake*2:save.bal;save.stake=Math.max(.1,Math.min(cents(v),cents(save.bal)||.1));persist();ui()}
+  const q=e.target.closest('[data-q]');
+  if(q&&!q.disabled){save.stake=Math.max(.1,Math.min(+q.dataset.q,cents(save.bal)||.1));persist();ui()}
+  const pr=e.target.closest('[data-p]');
+  if(pr&&!pr.disabled){const v=+pr.dataset.p;save.autoCash=save.autoCash===v?0:v;persist();ui()}
+  if(e.target.closest('#snd')){save.sound=!save.sound;persist();sndUi();if(save.sound)tone(660,.06)}
   const m=e.target.closest('[data-mode]');
   if(m){S.mode=m.dataset.mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-selected',b===m);$('nrow').hidden=S.mode!=='auto';if(S.mode==='manual')S.auto=false;ui()}
   const f=e.target.closest('[data-f]');
@@ -342,6 +364,11 @@ function draw(now){
   if(save.fx.glow&&(run||jp)){const k=run?Math.log(S.base)/Math.log(MAXM):1,pulse=RM?0:Math.sin(now/1000*Math.PI*Math.max(hz,1.5))*.06,a=Math.max(0,Math.min(.8,.2+.55*k+pulse))*(jp?Math.max(0,1-since/SHOWMAX):1);
     const g0=cx.createRadialGradient(c,cy,r*.5,c,cy,r*(1.7+.7*k));g0.addColorStop(0,jp?`rgba(255,201,60,${a})`:`rgba(139,92,255,${a})`);g0.addColorStop(.55,`rgba(139,92,255,${a*(jp?.45:.35)})`);g0.addColorStop(1,'rgba(139,92,255,0)');cx.fillStyle=g0;cx.fillRect(0,0,W,H)}
   if(jp&&save.fx.gold&&!RM)for(let k=0;k<3;k++){const t=since-k*.35;if(t>0&&t<1.6){cx.strokeStyle=k%2?'rgba(255,211,77,'+(1-t/1.6)*.9+')':'rgba(139,92,255,'+(1-t/1.6)*.9+')';cx.lineWidth=r*.05*(1-t/1.6)+1;cx.beginPath();cx.arc(c,cy,r*(1.1+t*1.5),0,7);cx.stroke()}}
+  // countdown ring: empties as the next round approaches, gold for the last 3 seconds
+  if(idle){const f=Math.max(0,Math.min(1,S.wait/WAIT)),rr=r*1.24,last=S.wait<=3;
+    cx.lineCap='round';cx.lineWidth=r*.035;cx.strokeStyle='rgba(255,255,255,.07)';cx.beginPath();cx.arc(c,cy,rr,0,7);cx.stroke();
+    if(f>0){cx.strokeStyle=last?'#ffd34d':'#8b5cff';if(last&&!RM){cx.shadowColor='#ffd34d';cx.shadowBlur=r*.12*(.6+.4*Math.sin(now/90))}
+      cx.beginPath();cx.arc(c,cy,rr,-Math.PI/2,-Math.PI/2+f*Math.PI*2);cx.stroke();cx.shadowBlur=0}}
   updParts();drawParts(c,cy,r,false);
   const shx=ring?Math.sin(now/16)*r*.035*ring:0;
   cx.save();cx.translate(shx,-hop);
@@ -420,7 +447,7 @@ function draw(now){
   if(lvl>=2&&!al){const ph=RM?.3:(now/1300)%1,dx=c+r*.46,dy=cy-r*.42+ph*r*.22;cx.globalAlpha=1-ph*.6;cx.fillStyle='#7cc7ff';cx.strokeStyle=FI;cx.lineWidth=r*.018;
     cx.beginPath();cx.moveTo(dx,dy-r*.07);cx.quadraticCurveTo(dx+r*.05,dy,dx,dy+r*.03);cx.quadraticCurveTo(dx-r*.05,dy,dx,dy-r*.07);cx.fill();cx.stroke();cx.globalAlpha=1}
   // clock hand: points at the current multiplier
-  {cx.save();cx.translate(c,cy);cx.rotate(ha2+Math.PI/2);
+  {cx.save();cx.translate(c,cy);cx.rotate(ha2+Math.PI/2);if(idle)cx.globalAlpha=.28;
     cx.shadowColor='rgba(0,0,0,.25)';cx.shadowBlur=6;cx.shadowOffsetY=2;
     cx.fillStyle=HAND;cx.strokeStyle=HAND;cx.lineWidth=r*.03;
     cx.beginPath();cx.moveTo(0,r*.16);cx.lineTo(0,-r*.46);cx.stroke();
@@ -524,14 +551,14 @@ function onEv(e){const d=JSON.parse(e.data);
   else if(d.type==='players'){NET.next=d.players;if(S.phase==='wait'&&S.cleared)netPlayers(d.players)}
   else if(d.type==='run'){NET.startAt=d.startAt;if(S.phase!=='run'){if(!S.cleared){S.cleared=true;netPlayers(NET.next)}startRound()}}
   else if(d.type==='cash'){if(d.pid===NET.pid){if(S.phase==='run'&&S.bet&&!S.out)cashOut(d.out>=MAXM,d.out)}else{const b=S.bots.find(x=>x.pid===d.pid);if(b){b.out=d.out;players()}}}
-  else if(d.type==='end'){NET.last=d;if(S.phase==='run'){S.C=d.alarm;endRound(d.kind)}fair()}}
+  else if(d.type==='end'){NET.last=d;NET.hist=[d,...(NET.hist||[])].slice(0,30);if(S.phase!=='run')ui();if(S.phase==='run'){S.C=d.alarm;endRound(d.kind)}fair()}}
 async function boot(){
   if(location.protocol.startsWith('http'))try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000),t0=Date.now();
     const r=await fetch('api/hello',{headers:{'x-player':localStorage.getItem('tumbler.token')||''},signal:ctl.signal});clearTimeout(to);
     const h=r.ok&&(r.headers.get('content-type')||'').includes('json')?await r.json():null;
     if(h&&h.game==='tumbler'){
-      NET={token:h.token,pid:h.pid,salt:h.salt,off:h.now-(t0+Date.now())/2,id:h.round.id,hash:h.round.hash,waitEnds:h.round.waitEnds,startAt:h.round.startAt,next:h.round.players,last:h.history[0]};
+      NET={hist:h.history.slice(0,30),token:h.token,pid:h.pid,salt:h.salt,off:h.now-(t0+Date.now())/2,id:h.round.id,hash:h.round.hash,waitEnds:h.round.waitEnds,startAt:h.round.startAt,next:h.round.players,last:h.history[0]};
       try{localStorage.setItem('tumbler.token',h.token)}catch(e){}
       save.bal=h.bal;save.crashes=h.history.map(x=>Math.min(MAXM,x.alarm));persist();
       $('demo').hidden=true;
