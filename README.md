@@ -9,6 +9,7 @@ An alarm-clock crash game with provably fair rounds. Play money only.
 | `index.html` | The game. Served by `server.js` it plays online; opened anywhere else it plays an offline demo. |
 | `server.js` | Game server (Node 18+, no dependencies). It runs every round, decides each alarm point, validates bets and cash-outs, and keeps balances. |
 | `verify.html` | Lets anyone check a round's revealed seed. When the server serves it, it also checks the latest 50 rounds automatically. |
+| `strings.js` | Every word players see, in one place, ready to translate. See *Translating* below. |
 | `data/state.json` | Created on first run. **It holds the secret chain seed, so never serve or share it.** |
 
 ## Run it
@@ -29,6 +30,29 @@ Settings, all optional:
 | `DATA_DIR` | `./data` | Where `state.json` is stored |
 | `BOTS` | on | Set to `0` to turn off the simulated players |
 
+## Operator settings
+
+The **Operator settings (demo)** link under the bets table opens what a casino would set for its market:
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Return to player | 95% | 94–98%. Applies from the next round; every round records the RTP it was played at. |
+| Minimum bet | $0.10 | Checked by the server. |
+| Maximum bet | $1,000 | Checked by the server. |
+| Maximum win per bet | $250,000 | A bet that reaches it is cashed out automatically. |
+| Simulated players | on | Turn off for a real-money build, so only real players are shown. |
+| Allow a second bet | on | Lets players place two independent bets per round. |
+
+On the game server the settings are saved in `data/state.json`. They can only be changed from the computer running the server (requests from anywhere else get a 403). In the offline demo they are kept in the browser.
+
+## Two bets per round
+
+Each player can hold two bets per round (slot 0 and slot 1), each with its own amount and auto cashout. The bet, cancel and cash-out endpoints take `"slot": 0 | 1`. Cash-out also takes `"slots": [0, 1]` to cash both at the same instant; tapping the clock does this.
+
+## Translating
+
+All player-facing text, including the rules screen, error messages and the verify page, is in `strings.js`. To add a language, copy the `en` block, rename it (for example `es`), translate the values and set `_locale` and `_currency`. Then open the game with `?lang=es`. Any key not translated falls back to English. Server errors come with a `code` that the game translates.
+
 ## How fairness works
 
 1. **Chain creation.** On first start the server draws a secret 32-byte seed `s0` with `crypto.randomBytes`. It hashes it N times: `s1 = SHA-256(s0)`, and so on up to `sN`.
@@ -38,7 +62,7 @@ Settings, all optional:
 5. **After the alarm rings,** the seed is revealed. Then:
    - `h = HMAC-SHA256(key = seed, message = salt)`
    - `r = first 13 hex digits of h / 2^52`
-   - `alarm = r < 0.05 ? 1.00 : floor(0.95 / (1 - r) * 100) / 100`, capped as a ×1500 jackpot.
+   - `alarm = r < 1 - RTP ? 1.00 : floor(RTP / (1 - r) * 100) / 100`, capped as a ×1500 jackpot. `RTP` is the operator's return-to-player setting for that round (0.95 by default); it is published with each round.
 
 Clients never receive a seed or an alarm point until the round has ended. A cash-out pays the multiplier at the moment the request reaches the server, provided the alarm has not rung yet.
 
